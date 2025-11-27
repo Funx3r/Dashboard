@@ -2,6 +2,8 @@ import Logo from "../assets/LogoWhite.svg";
 import Profile from "../assets/2X.svg";
 import { useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
+
 
 import {
   ChartBarIcon,
@@ -14,6 +16,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const [open, setOpen] = useState(true);
   const [openDropdown, setOpenDropdown] = useState(false);
+
+  const [openKegiatanDropdown, setOpenKegiatanDropdown] = useState(false);
+  const kegiatanRef = useRef<HTMLDivElement | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -30,6 +35,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         !dropdownRef.current.contains(e.target as Node)
       ) {
         setOpenDropdown(false);
+      }
+
+      if (
+        kegiatanRef.current &&
+        !kegiatanRef.current.contains(e.target as Node)
+      ) {
+        setOpenKegiatanDropdown(false);
       }
     };
 
@@ -92,16 +104,56 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {open && <span>Dashboard</span>}
           </a>
 
-            <a
-              onClick={() => handleMenuClick("/User#")}
-              href="#"
-              className={`flex items-center gap-3 text-lg px-4 py-3 rounded-md transition-all cursor-pointer
-              ${!open && "justify-center"}
-              hover:bg-black/20`}
-              >
-              <DocumentTextIcon className="w-6 h-6 min-w-[24px]" />
-              {open && <span>Pengajuan Kegiatan</span>}
-            </a>
+          {/* button daftar kegiatan */}
+        <div className="relative" ref={kegiatanRef}>
+  <button
+    onClick={() => {
+      if (!open) {
+        setOpen(true);
+        return;
+      }
+      setOpenKegiatanDropdown(!openKegiatanDropdown);
+    }}
+    className={`flex items-center gap-3 text-lg px-4 py-3 rounded-md transition-all cursor-pointer 
+      ${!open && "justify-center"}
+      hover:bg-black/20 w-full`}
+  >
+    <DocumentTextIcon className="w-6 h-6 min-w-[24px]" />
+    {open && (
+      <span className="flex items-center gap-12">
+        Daftar Kegiatan
+        <ChevronDownIcon
+          className={`w-5 h-5 transition-transform ${
+            openKegiatanDropdown ? "rotate-180" : ""
+          }`}
+        />
+      </span>
+    )}
+  </button>
+
+  {open && openKegiatanDropdown && (
+    <div
+      className="absolute left-0 bg-gradient-to-b from-[#0F2A4A] to-[#0B614C] text-white
+        shadow-lg rounded-md py-2 w-full z-50 border border-white/10"
+    >
+      <button
+        onClick={() => navigate("../PengajuanKegiatan ")}
+        className="flex items-center gap-2 px-4 py-2 hover:bg-white/10 w-full"
+      >
+        <DocumentTextIcon className="w-5 h-5" />
+        Pengajuan TOR
+      </button>
+
+      <button
+        onClick={() => navigate("/PengajuanLPJ")}
+        className="flex items-center gap-2 px-4 py-2 hover:bg-white/10 w-full"
+      >
+        <DocumentTextIcon className="w-5 h-5" />
+        Pengajuan LPJ
+      </button>
+    </div>
+  )}
+</div>
         </nav>
       </aside>
 
@@ -122,7 +174,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <div className="absolute left-[-0.2rem] top-0 bottom-0 w-[2px] bg-gray-300"></div>
 
             {/* Foto */}
-            <img src={Profile} alt="user" className="w-10 h-10 ml-2 rounded-full" />
+            <img
+              src={Profile}
+              alt="user"
+              className="w-10 h-10 ml-2 rounded-full"
+            />
 
             {/* Nama */}
             <span className="font-semibold text-black max-w-[200px] pl-1 truncate">
